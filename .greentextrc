@@ -1,0 +1,103 @@
+__GREENTEXTRC_PRIOR_PS1="${PS1-}"
+__GREENTEXTRC_PRIOR_PROMPT_COMMAND="${PROMPT_COMMAND-}"
+__GREENTEXTRC_PRIOR_BINDING_ENTER="$(bind -p | awk -F: '$1 ~ /"\\C-m"/ {print $1 ":" $2; exit}')"
+
+__greetextrc_normiefy(){
+	trap - DEBUG 2>/dev/null
+
+	printf '\r\033[2K'
+
+	PS1="$__GREENTEXTRC_PRIOR_PS1"
+	PROMPT_COMMAND="$__GREENTEXTRC_PRIOR_PROMPT_COMMAND"
+
+	printf '> back to normalfag shell%b\n' "\033[0m"
+
+	if [[ -n "$__GREENTEXTRC_PRIOR_BINDING_ENTER" ]]; then
+		bind "$__GREENTEXTRC_PRIOR_BINDING_ENTER"
+	else
+		bind '"\C-m": accept-line'
+	fi
+
+	unset __GREENTEXTRC_PRIOR_PS1 __GREENTEXTRC_PRIOR_PROMPT_COMMAND __GREENTEXTRC_PRIOR_BINDING_ENTER
+	unset GREEN LOCUTIONS PREFIXES POSTFIXES
+	unset -f greentextrc_accept_line greentextrc_rand_react greentextrc_greentextify
+}
+
+
+GREEN="\033[0;32m"
+echo -e "$GREEN> be me\n> unixmaxxing"
+PROMPT_COMMAND=""
+PS1="$GREEN> "
+
+__GREETEXTRC_LOCUTIONS=(
+	"mwf"
+	"tfw"
+	"based"
+)
+
+__GREETEXTRC_PREFIXES=(
+	"${__GREETEXTRC_LOCUTIONS[@]}"
+	"anon pls"
+)
+
+__GREETEXTRC_POSTFIXES=(
+	"${__GREETEXTRC_LOCUTIONS[@]}"
+	"it begins"
+	"many such cases"
+	"it’s over"
+)
+
+__greentextrc_rand_react(){
+	local idx=$((RANDOM % ${#__GREETEXTRC_POSTFIXES[@]}))
+	printf "$GREEN> %s\n" "${__GREETEXTRC_POSTFIXES[$idx]}"
+}
+
+__greentextrc_greentextify(){
+	local cmd="$*"
+	local status line idx
+
+	eval "$cmd" 2>&1 | while IFS= read -r line; do
+		idx=$((RANDOM % ${#__GREETEXTRC_PREFIXES[@]}))
+		echo -e "$GREEN> ${__GREETEXTRC_PREFIXES[$idx]} $line"
+	done
+	status=${PIPESTATUS[0]}
+
+	__greentextrc_rand_react
+	return $status
+}
+
+__greentextrc_accept_line() {
+	local line="$READLINE_LINE"
+	line="$(echo "$line" | xargs)" # trim
+
+	# clear the line and redraw
+	READLINE_LINE=""
+	READLINE_POINT=0
+
+	# eat empty new lines, the flow of the greentext must not be disturbed
+	if [[ -z "${line//[[:space:]]/}" ]]; then
+		return 0
+	fi
+
+	# there are some things we should not interfere with
+	case "$line" in
+		"open reddit")
+			printf "> %b\n" "$line"
+			__greetextrc_normiefy
+			return 0
+			;;
+		exit|logout)
+			printf '%b\n' "$GREEN> it's so over"
+			printf '\033[0m\n'
+			builtin exit
+			;;
+	esac
+
+	history -s "$line"
+	printf "> %b\n" "$line"
+	__greentextrc_greentextify "$line"
+	return $?
+}
+
+# bind enter/\C-m
+bind -x '"\C-m": __greentextrc_accept_line'

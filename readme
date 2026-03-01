@@ -1,9 +1,9 @@
 > be me
 > freesoftwaremaxxing on github
 > oo-whats-this.jpg
-> .greentextrc
-> git clone
-> . .greentextrc
+> greentextrc
+> git clone https://github.com/AKArien/greentextrc.git
+> . greentextrc/.greentextrc
 > be me
 > unixmaxxing
 > type commands
@@ -12,11 +12,11 @@
 > add to .bashrc
 > next day
 > run ssh admin@thermonuclearreactorsupercomputer
-> mfw i see it in the distance
-> mfw i don’t see anything in the distance anymore
-> or close
-> i’m blinded
-> all is bathed in light so strong eyes hurt
+> takes a while
+> look at it out the window
+> mfw i don’t see anything in the window anymore
+> just white
+> blinding light
 > oh fuck
 > it exploded
 > shouldn’t have used .greentextrc in prod
